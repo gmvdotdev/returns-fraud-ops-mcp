@@ -1,5 +1,7 @@
 # GMV Returns & Fraud Operations MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gmvdotdev-returns-fraud-ops-mcp-fc78b0c2/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gmvdotdev-returns-fraud-ops-mcp-fc78b0c2)
+
 Six deterministic, read-only tools for Shopify and Shopify Plus teams. Model return costs, compare exchange incentives, generate merchant-supplied policy markup, prioritize manual reviews and estimate support savings.
 
 [GMV tool page](https://gmv.dev/tools/gmv-returns-fraud-ops-mcp) · [Source](https://github.com/gmvdotdev/returns-fraud-ops-mcp) · [Chargeback Dispute MCP](https://gmv.dev/tools/gmv-chargeback-dispute-mcp)
