@@ -1,0 +1,457 @@
+{
+  "suite": "gmv-returns-fraud-ops-mcp-v1",
+  "description": "Synthetic post-purchase scenarios with one valid and one invalid call per tool.",
+  "cases": [
+    {
+      "tool": "calculate_bracketing_return_margin",
+      "id": "sizing",
+      "title": "Two-size returns with damaged inventory",
+      "arguments": {
+        "orderValue": 100,
+        "cogs": 40,
+        "outboundShipping": 5,
+        "processingFeePct": 3,
+        "returnRatePct": 25,
+        "bracketingSharePct": 50,
+        "returnLabelCost": 6,
+        "restockLabor": 2,
+        "writeOffPct": 10,
+        "monthlyOrders": 1000
+      },
+      "assertions": [
+        {
+          "path": "processingFeeCents",
+          "equals": 300
+        },
+        {
+          "path": "marginBeforeReturnsCents",
+          "equals": 5200
+        },
+        {
+          "path": "hiddenReturnDragCents",
+          "equals": 1825
+        },
+        {
+          "path": "trueNetProfitPerOrderCents",
+          "equals": 3375
+        },
+        {
+          "path": "breakevenReturnRatePct",
+          "equals": 71.23
+        },
+        {
+          "path": "recoverableEbitda.monthlyCents",
+          "equals": 365000
+        },
+        {
+          "path": "recoverableEbitda.annualCents",
+          "equals": 4380000
+        }
+      ]
+    },
+    {
+      "tool": "calculate_exchange_vs_refund_ltv",
+      "id": "credit",
+      "title": "Ten percent exchange credit with repeat contribution",
+      "arguments": {
+        "itemPrice": 100,
+        "cogs": 40,
+        "bonusPct": 10,
+        "exchangeShipping": 5,
+        "retainedRepeatLtv": 35,
+        "refundedRepeatLtv": 20,
+        "exchangeAdoptionPct": 40
+      },
+      "assertions": [
+        {
+          "path": "bonusCreditCents",
+          "equals": 1000
+        },
+        {
+          "path": "netEvAdvantagePerExchangeCents",
+          "equals": 6000
+        },
+        {
+          "path": "expectedAdvantagePerReturnCents",
+          "equals": 2400
+        },
+        {
+          "path": "breakevenBonusCreditCents",
+          "equals": 7000
+        },
+        {
+          "path": "maxBonusCreditCents",
+          "equals": 6999
+        },
+        {
+          "path": "recommendation.action",
+          "equals": "offer_exchange"
+        },
+        {
+          "path": "recommendation.bonusCreditCents",
+          "equals": 1000
+        }
+      ]
+    },
+    {
+      "tool": "generate_merchant_return_policy_jsonld",
+      "id": "mail",
+      "title": "Confirmed finite window with two fixed charges",
+      "arguments": {
+        "applicableCountries": [
+          "US",
+          "CA"
+        ],
+        "returnWindowDays": 30,
+        "returnPolicyCategory": "MerchantReturnFiniteReturnWindow",
+        "returnMethod": "ReturnByMail",
+        "returnFees": "ReturnShippingFees",
+        "returnShippingFeesAmount": "5.95",
+        "currency": "USD",
+        "restockingFeeAmount": 2,
+        "policyUrl": "https://shop.example/returns"
+      },
+      "assertions": [
+        {
+          "path": "jsonLd.@context",
+          "equals": "https://schema.org"
+        },
+        {
+          "path": "jsonLd.@type",
+          "equals": "MerchantReturnPolicy"
+        },
+        {
+          "path": "jsonLd.applicableCountry",
+          "equals": [
+            "US",
+            "CA"
+          ]
+        },
+        {
+          "path": "jsonLd.returnPolicyCategory",
+          "equals": "https://schema.org/MerchantReturnFiniteReturnWindow"
+        },
+        {
+          "path": "jsonLd.merchantReturnDays",
+          "equals": 30
+        },
+        {
+          "path": "jsonLd.returnMethod",
+          "equals": "https://schema.org/ReturnByMail"
+        },
+        {
+          "path": "jsonLd.returnFees",
+          "equals": "https://schema.org/ReturnShippingFees"
+        },
+        {
+          "path": "jsonLd.returnShippingFeesAmount",
+          "equals": {
+            "@type": "MonetaryAmount",
+            "value": 5.95,
+            "currency": "USD"
+          }
+        },
+        {
+          "path": "jsonLd.restockingFee.value",
+          "equals": 2
+        },
+        {
+          "path": "jsonLd.merchantReturnLink",
+          "equals": "https://shop.example/returns"
+        },
+        {
+          "path": "script",
+          "contains": "application/ld+json"
+        }
+      ]
+    },
+    {
+      "tool": "score_serial_returner_anomalies",
+      "id": "review",
+      "title": "Multiple signals and one unaffected customer",
+      "arguments": {
+        "csv": "customer_id,order_id,order_date,return_date,items_ordered,items_returned,order_amount,return_reason,condition\r\na,1,2026-01-01,2026-01-29,2,1,120,\"wrong size, fit\",worn\r\na,2,2026-02-01,2026-03-03,2,1,100,fit,damaged\r\na,3,2026-03-03,,1,0,20,,\r\nb,4,2026-01-05,,1,0,10,,",
+        "returnWindowDays": 30,
+        "highValueThreshold": 500
+      },
+      "assertions": [
+        {
+          "path": "orderCount",
+          "equals": 4
+        },
+        {
+          "path": "customerCount",
+          "equals": 2
+        },
+        {
+          "path": "cohortExposureCents",
+          "equals": 11000
+        },
+        {
+          "path": "alerts[0].customer_id",
+          "equals": "customer_1"
+        },
+        {
+          "path": "alerts[0].riskTier",
+          "equals": "high"
+        },
+        {
+          "path": "alerts[0].signals",
+          "equals": [
+            "high_return_ratio",
+            "late_window",
+            "repeated_condition",
+            "possible_bracketing"
+          ]
+        },
+        {
+          "path": "alerts[0].returnRatePct",
+          "equals": 66.67
+        },
+        {
+          "path": "alerts[1].riskTier",
+          "equals": "low"
+        },
+        {
+          "path": "alerts[1].exposureCents",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "tool": "model_restocking_fee_matrix",
+      "id": "hybrid",
+      "title": "Compare contribution at equal traffic",
+      "arguments": {
+        "orderValue": 100,
+        "cogs": 40,
+        "outboundShipping": 5,
+        "returnRatePct": 20,
+        "returnLabelCost": 6,
+        "restockLabor": 2,
+        "restockingFeePct": 10,
+        "conversionLossPct": 2,
+        "returnDeterrencePct": 10,
+        "exchangeAdoptionPct": 50,
+        "exchangeShipping": 5
+      },
+      "assertions": [
+        {
+          "path": "winner",
+          "equals": "free_for_exchange_paid_for_refund"
+        },
+        {
+          "path": "upliftVsFreeCents",
+          "equals": 599625
+        },
+        {
+          "path": "scenarios[0].netRetainedContributionCents",
+          "equals": 4140000
+        },
+        {
+          "path": "scenarios[1].netRetainedContributionCents",
+          "equals": 4296320
+        },
+        {
+          "path": "scenarios[2].netRetainedContributionCents",
+          "equals": 4366880
+        },
+        {
+          "path": "scenarios[3].netRetainedContributionCents",
+          "equals": 4739625
+        },
+        {
+          "path": "scenarios[3].expectedOrders",
+          "equals": 990
+        },
+        {
+          "path": "scenarios[3].effectiveReturnRatePct",
+          "equals": 19
+        }
+      ]
+    },
+    {
+      "tool": "estimate_wismo_deflection_roi",
+      "id": "portal",
+      "title": "Tracking and returns portal labor savings",
+      "arguments": {
+        "monthlyOrders": 10000,
+        "wismoTicketRatePct": 10,
+        "returnInquiryRatePct": 5,
+        "agentCostPerTicket": 4,
+        "deflectionRatePct": 60,
+        "monthlyPortalCost": 600,
+        "minutesPerTicket": 6
+      },
+      "assertions": [
+        {
+          "path": "deflectedTicketsPerMonth",
+          "equals": 900
+        },
+        {
+          "path": "monthlyLaborSavingsCents",
+          "equals": 360000
+        },
+        {
+          "path": "annualLaborSavingsCents",
+          "equals": 4320000
+        },
+        {
+          "path": "monthlyNetSavingsCents",
+          "equals": 300000
+        },
+        {
+          "path": "annualNetSavingsCents",
+          "equals": 3600000
+        },
+        {
+          "path": "netRoiPct",
+          "equals": 500
+        },
+        {
+          "path": "paybackDays",
+          "equals": 5
+        },
+        {
+          "path": "hoursReclaimedPerMonth",
+          "equals": 90
+        }
+      ]
+    },
+    {
+      "tool": "calculate_bracketing_return_margin",
+      "id": "invalid-rate",
+      "title": "Reject excessive return rate",
+      "arguments": {
+        "orderValue": 100,
+        "cogs": 40,
+        "outboundShipping": 5,
+        "processingFeePct": 3,
+        "returnRatePct": 101,
+        "bracketingSharePct": 50,
+        "returnLabelCost": 6,
+        "restockLabor": 2,
+        "writeOffPct": 10,
+        "monthlyOrders": 1000
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    },
+    {
+      "tool": "calculate_exchange_vs_refund_ltv",
+      "id": "ambiguous",
+      "title": "Reject two competing bonuses",
+      "arguments": {
+        "itemPrice": 100,
+        "cogs": 40,
+        "bonusPct": 10,
+        "exchangeShipping": 5,
+        "retainedRepeatLtv": 35,
+        "refundedRepeatLtv": 20,
+        "exchangeAdoptionPct": 40,
+        "bonusCredit": 10
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    },
+    {
+      "tool": "generate_merchant_return_policy_jsonld",
+      "id": "conflict",
+      "title": "Reject inconsistent no-return terms",
+      "arguments": {
+        "applicableCountries": [
+          "US",
+          "CA"
+        ],
+        "returnWindowDays": 30,
+        "returnPolicyCategory": "MerchantReturnNotPermitted",
+        "returnMethod": "ReturnByMail",
+        "returnFees": "ReturnShippingFees",
+        "returnShippingFeesAmount": "5.95",
+        "currency": "USD",
+        "restockingFeeAmount": 2,
+        "policyUrl": "https://shop.example/returns"
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    },
+    {
+      "tool": "score_serial_returner_anomalies",
+      "id": "unsafe",
+      "title": "Reject unsafe header at record one",
+      "arguments": {
+        "csv": "customer_id,order_id,order_date,return_date,items_ordered,items_returned,order_amount,return_reason,condition,__proto__\nx",
+        "returnWindowDays": 30,
+        "highValueThreshold": 500
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_CSV"
+        }
+      ]
+    },
+    {
+      "tool": "model_restocking_fee_matrix",
+      "id": "excess",
+      "title": "Reject deductions above value",
+      "arguments": {
+        "orderValue": 100,
+        "cogs": 40,
+        "outboundShipping": 5,
+        "returnRatePct": 20,
+        "returnLabelCost": 101,
+        "restockLabor": 2,
+        "restockingFeePct": 10,
+        "conversionLossPct": 2,
+        "returnDeterrencePct": 10,
+        "exchangeAdoptionPct": 50,
+        "exchangeShipping": 5
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    },
+    {
+      "tool": "estimate_wismo_deflection_roi",
+      "id": "negative",
+      "title": "Reject negative ticket cost",
+      "arguments": {
+        "monthlyOrders": 10000,
+        "wismoTicketRatePct": 10,
+        "returnInquiryRatePct": 5,
+        "agentCostPerTicket": -1,
+        "deflectionRatePct": 60,
+        "monthlyPortalCost": 600,
+        "minutesPerTicket": 6
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "@gmvdotdev/returns-fraud-ops-mcp",
+  "version": "1.0.0",
+  "description": "Offline MCP for return margins, exchange incentives, MerchantReturnPolicy JSON-LD, anonymized anomaly review, fee scenarios and WISMO savings.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "gmv-returns-fraud-ops-mcp": "./bin/returns-fraud-ops-mcp.mjs"
+  },
+  "main": "./src/server.mjs",
+  "files": [
+    "bin/",
+    "src/",
+    "glama.json",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/returns-fraud-ops-mcp.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "for file in bin/*.mjs src/*.mjs src/lib/*.mjs src/tools/*.mjs; do node --check \"$file\" || exit 1; done"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gmvdotdev/returns-fraud-ops-mcp.git"
+  },
+  "homepage": "https://gmv.dev/tools/gmv-returns-fraud-ops-mcp",
+  "bugs": {
+    "url": "https://github.com/gmvdotdev/returns-fraud-ops-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "shopify",
+    "returns",
+    "exchanges",
+    "merchant-return-policy",
+    "wismo",
+    "offline"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "mcpName": "dev.gmv/returns-fraud-ops-mcp",
+  "links": {
+    "chargebacks": "https://gmv.dev/tools/gmv-chargeback-dispute-mcp",
+    "schema": "https://schema.org"
+  }
+}

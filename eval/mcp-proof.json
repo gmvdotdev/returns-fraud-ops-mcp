@@ -1,0 +1,676 @@
+{
+  "kind": "mcp-v1",
+  "testedAt": "2026-12-13T16:10:40.076Z",
+  "serverName": "gmv-returns-fraud-ops-mcp",
+  "serverVersion": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "transport": "stdio",
+  "offlineVerified": true,
+  "dockerNetworkNoneVerified": true,
+  "runnerHost": "GMV QA MCP Harness",
+  "runnerRuntime": "Node.js v24.22.1",
+  "durationMs": 84.29,
+  "toolCount": 6,
+  "tools": [
+    {
+      "name": "calculate_bracketing_return_margin",
+      "title": "Bracketing and true return margin",
+      "description": "Estimate profit per gross order and recoverable EBITDA for a relative 20% decline in returns. Use major currency units and percentages from 0 to 100.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "orderValue",
+          "type": "number | string",
+          "required": true,
+          "description": "Gross merchandise value per order.",
+          "example": 100
+        },
+        {
+          "name": "cogs",
+          "type": "number | string",
+          "required": true,
+          "description": "Total cost of goods for the order.",
+          "example": 40
+        },
+        {
+          "name": "outboundShipping",
+          "type": "number | string",
+          "required": true,
+          "description": "Sunk outbound shipping per order.",
+          "example": 5
+        },
+        {
+          "name": "processingFeePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Non-refundable payment fee as a percentage of gross value.",
+          "example": 3
+        },
+        {
+          "name": "returnRatePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Share of gross orders returned.",
+          "example": 25
+        },
+        {
+          "name": "bracketingSharePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Share of returns with two sizes to inspect instead of one.",
+          "example": 50
+        },
+        {
+          "name": "returnLabelCost",
+          "type": "number | string",
+          "required": true,
+          "description": "One reverse label per return shipment.",
+          "example": 6
+        },
+        {
+          "name": "restockLabor",
+          "type": "number | string",
+          "required": true,
+          "description": "Inspection and restock labor per returned size.",
+          "example": 2
+        },
+        {
+          "name": "writeOffPct",
+          "type": "number | string",
+          "required": true,
+          "description": "Share of returned COGS unsellable.",
+          "example": 10
+        },
+        {
+          "name": "monthlyOrders",
+          "type": "integer",
+          "required": true,
+          "description": "Gross orders in a month.",
+          "example": 1000
+        }
+      ],
+      "sampleInput": {
+        "orderValue": 100,
+        "cogs": 40,
+        "outboundShipping": 5,
+        "processingFeePct": 3,
+        "returnRatePct": 25,
+        "bracketingSharePct": 50,
+        "returnLabelCost": 6,
+        "restockLabor": 2,
+        "writeOffPct": 10,
+        "monthlyOrders": 1000
+      },
+      "sampleOutput": {
+        "processingFeeCents": 300,
+        "marginBeforeReturnsCents": 5200,
+        "hiddenReturnDragCents": 1825,
+        "trueNetProfitPerOrderCents": 3375,
+        "breakevenReturnRatePct": 71.23,
+        "recoverableEbitda": {
+          "relativeReturnReductionPct": 20,
+          "monthlyCents": 365000,
+          "annualCents": 4380000
+        }
+      },
+      "sampleTextPreview": "{\"processingFeeCents\":300,\"marginBeforeReturnsCents\":5200,\"hiddenReturnDragCents\":1825,\"trueNetProfitPerOrderCents\":3375,\"breakevenReturnRatePct\":71.23,\"recoverableEbitda\":{\"relativeReturnReductionPct\":20,\"monthlyCents\":365000,\"annualCents\":4380000}}",
+      "durationMs": 2.65,
+      "assertionsPassed": 10,
+      "assertionsTotal": 10
+    },
+    {
+      "name": "calculate_exchange_vs_refund_ltv",
+      "title": "Exchange versus cash refund",
+      "description": "Compare exchange and cash refund contribution over 12 months. Use major currency units and supply exactly one fixed or percentage bonus.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "itemPrice",
+          "type": "number | string",
+          "required": true,
+          "description": "Refundable item price.",
+          "example": 100
+        },
+        {
+          "name": "cogs",
+          "type": "number | string",
+          "required": true,
+          "description": "Replacement item cost.",
+          "example": 40
+        },
+        {
+          "name": "bonusCredit",
+          "type": "number | string",
+          "required": false,
+          "description": "Fixed bonus in major currency units, e.g. 10."
+        },
+        {
+          "name": "bonusPct",
+          "type": "number | string",
+          "required": false,
+          "description": "Alternative bonus as a percentage of item price.",
+          "example": 10
+        },
+        {
+          "name": "exchangeShipping",
+          "type": "number | string",
+          "required": true,
+          "description": "Additional outbound shipping cost.",
+          "example": 5
+        },
+        {
+          "name": "retainedRepeatLtv",
+          "type": "number | string",
+          "required": true,
+          "description": "12-month repeat contribution after exchange.",
+          "example": 35
+        },
+        {
+          "name": "refundedRepeatLtv",
+          "type": "number | string",
+          "required": true,
+          "description": "12-month repeat contribution after refund.",
+          "example": 20
+        },
+        {
+          "name": "exchangeAdoptionPct",
+          "type": "number | string",
+          "required": true,
+          "description": "Percent of eligible customers opting for exchange.",
+          "example": 40
+        }
+      ],
+      "sampleInput": {
+        "itemPrice": 100,
+        "cogs": 40,
+        "bonusPct": 10,
+        "exchangeShipping": 5,
+        "retainedRepeatLtv": 35,
+        "refundedRepeatLtv": 20,
+        "exchangeAdoptionPct": 40
+      },
+      "sampleOutput": {
+        "bonusCreditCents": 1000,
+        "netEvAdvantagePerExchangeCents": 6000,
+        "expectedAdvantagePerReturnCents": 2400,
+        "breakevenBonusCreditCents": 7000,
+        "maxBonusCreditCents": 6999,
+        "recommendation": {
+          "action": "offer_exchange",
+          "bonusCreditCents": 1000
+        }
+      },
+      "sampleTextPreview": "{\"bonusCreditCents\":1000,\"netEvAdvantagePerExchangeCents\":6000,\"expectedAdvantagePerReturnCents\":2400,\"breakevenBonusCreditCents\":7000,\"maxBonusCreditCents\":6999,\"recommendation\":{\"action\":\"offer_exchange\",\"bonusCreditCents\":1000}}",
+      "durationMs": 0.39,
+      "assertionsPassed": 10,
+      "assertionsTotal": 10
+    },
+    {
+      "name": "generate_merchant_return_policy_jsonld",
+      "title": "MerchantReturnPolicy JSON-LD",
+      "description": "Build a Schema.org return policy and script from confirmed merchant terms only. Use bare enumeration names and supply currency for monetary fees.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "applicableCountries",
+          "type": "string[]",
+          "required": true,
+          "description": "Uppercase country codes, e.g. US and CA."
+        },
+        {
+          "name": "returnWindowDays",
+          "type": "integer",
+          "required": false,
+          "description": "Required only for a finite window.",
+          "example": 30
+        },
+        {
+          "name": "returnPolicyCategory",
+          "type": "string",
+          "required": true,
+          "description": "",
+          "example": "MerchantReturnFiniteReturnWindow"
+        },
+        {
+          "name": "returnMethod",
+          "type": "string | string[]",
+          "required": false,
+          "description": "",
+          "example": "ReturnByMail"
+        },
+        {
+          "name": "returnFees",
+          "type": "string",
+          "required": false,
+          "description": "",
+          "example": "ReturnShippingFees"
+        },
+        {
+          "name": "returnShippingFeesAmount",
+          "type": "number | string",
+          "required": false,
+          "description": "Fixed return shipping charge in major currency units.",
+          "example": "5.95"
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "description": "",
+          "example": "USD"
+        },
+        {
+          "name": "restockingFeeAmount",
+          "type": "number | string",
+          "required": false,
+          "description": "Fixed restocking charge in major currency units.",
+          "example": 2
+        },
+        {
+          "name": "policyUrl",
+          "type": "string",
+          "required": true,
+          "description": "",
+          "example": "https://shop.example/returns"
+        }
+      ],
+      "sampleInput": {
+        "applicableCountries": [
+          "US",
+          "CA"
+        ],
+        "returnWindowDays": 30,
+        "returnPolicyCategory": "MerchantReturnFiniteReturnWindow",
+        "returnMethod": "ReturnByMail",
+        "returnFees": "ReturnShippingFees",
+        "returnShippingFeesAmount": "5.95",
+        "currency": "USD",
+        "restockingFeeAmount": 2,
+        "policyUrl": "https://shop.example/returns"
+      },
+      "sampleOutput": {
+        "jsonLd": {
+          "@context": "https://schema.org",
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": [
+            "US",
+            "CA"
+          ],
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnLink": "https://shop.example/returns",
+          "merchantReturnDays": 30,
+          "returnMethod": "https://schema.org/ReturnByMail",
+          "returnFees": "https://schema.org/ReturnShippingFees",
+          "returnShippingFeesAmount": {
+            "@type": "MonetaryAmount",
+            "value": 5.95,
+            "currency": "USD"
+          },
+          "restockingFee": {
+            "@type": "MonetaryAmount",
+            "value": 2,
+            "currency": "USD"
+          }
+        },
+        "script": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"MerchantReturnPolicy\",\"applicableCountry\":[\"US\",\"CA\"],\"returnPolicyCategory\":\"https://schema.org/MerchantReturnFiniteReturnWindow\",\"merchantReturnLink\":\"https://shop.example/returns\",\"merchantReturnDays\":30,\"returnMethod\":\"https://schema.org/ReturnByMail\",\"returnFees\":\"https://schema.org/ReturnShippingFees\",\"returnShippingFeesAmount\":{\"@type\":\"MonetaryAmount\",\"value\":5.95,\"currency\":\"USD\"},\"restockingFee\":{\"@type\":\"MonetaryAmount\",\"value\":2,\"currency\":\"USD\"}}</script>"
+      },
+      "sampleTextPreview": "{\"jsonLd\":{\"@context\":\"https://schema.org\",\"@type\":\"MerchantReturnPolicy\",\"applicableCountry\":[\"US\",\"CA\"],\"returnPolicyCategory\":\"https://schema.org/MerchantReturnFiniteReturnWindow\",\"merchantReturnLink\":\"https://shop.example/returns\",\"merchantReturnDays\":30,\"returnMethod\":\"https://schema.org/ReturnByMail\",\"returnFees\":\"https://schema.org/ReturnShippingFees\",\"returnShippingFeesAmount\":{\"@type\":\"MonetaryAmount\",\"value\":5.95,\"currency\":\"USD\"},\"restockingFee\":{\"@type\":\"MonetaryAmount\",\"value\":2,...",
+      "durationMs": 0.53,
+      "assertionsPassed": 14,
+      "assertionsTotal": 14
+    },
+    {
+      "name": "score_serial_returner_anomalies",
+      "title": "Anonymized return review queue",
+      "description": "Screen CSV for repeated returns, possible bracketing, condition flags and large exposures. IDs are local aliases. Prioritize manual review only.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "csv",
+          "type": "string",
+          "required": true,
+          "description": "Up to 5 MiB and 10,000 orders. Columns: customer_id, order_id, order_date, return_date, items_ordered, items_returned, order_amount, return_reason, condition.",
+          "example": "customer_id,order_id,order_date,return_date,items_ordered,items_returned,order_amount,return_reason,condition\r\na,1,2026-01-01,2026-01-29,2,1,120,\"wrong size, fit\",worn\r\na,2,2026-02-01,2026-03-03,2,1,100,fit,damaged\r\na,3,2026-03-03,,1,0,20,,\r\nb,4,2026-01-05,,1,0,10,,"
+        },
+        {
+          "name": "returnWindowDays",
+          "type": "integer",
+          "required": true,
+          "description": "Deadline measured from order date for screening.",
+          "example": 30
+        },
+        {
+          "name": "highValueThreshold",
+          "type": "number | string",
+          "required": true,
+          "description": "Single return review threshold in major currency units.",
+          "example": 500
+        }
+      ],
+      "sampleInput": {
+        "csv": "customer_id,order_id,order_date,return_date,items_ordered,items_returned,order_amount,return_reason,condition\r\na,1,2026-01-01,2026-01-29,2,1,120,\"wrong size, fit\",worn\r\na,2,2026-02-01,2026-03-03,2,1,100,fit,damaged\r\na,3,2026-03-03,,1,0,20,,\r\nb,4,2026-01-05,,1,0,10,,",
+        "returnWindowDays": 30,
+        "highValueThreshold": 500
+      },
+      "sampleOutput": {
+        "orderCount": 4,
+        "customerCount": 2,
+        "cohortExposureCents": 11000,
+        "alerts": [
+          {
+            "customer_id": "customer_1",
+            "riskTier": "high",
+            "orderCount": 3,
+            "returnedOrders": 2,
+            "returnRatePct": 66.67,
+            "exposureCents": 11000,
+            "signals": [
+              "high_return_ratio",
+              "late_window",
+              "repeated_condition",
+              "possible_bracketing"
+            ],
+            "recommendedControls": [
+              "Review order history and fit guidance with an agent.",
+              "Check delivery dates and transit delays before applying a deadline.",
+              "Request a second inspection and document package condition.",
+              "Offer sizing help and a guided exchange."
+            ]
+          },
+          {
+            "customer_id": "customer_2",
+            "riskTier": "low",
+            "orderCount": 1,
+            "returnedOrders": 0,
+            "returnRatePct": 0,
+            "exposureCents": 0,
+            "signals": [],
+            "recommendedControls": []
+          }
+        ],
+        "guidance": "Screening signals only. Verify context manually before any policy decision."
+      },
+      "sampleTextPreview": "{\"orderCount\":4,\"customerCount\":2,\"cohortExposureCents\":11000,\"alerts\":[{\"customer_id\":\"customer_1\",\"riskTier\":\"high\",\"orderCount\":3,\"returnedOrders\":2,\"returnRatePct\":66.67,\"exposureCents\":11000,\"signals\":[\"high_return_ratio\",\"late_window\",\"repeated_condition\",\"possible_bracketing\"],\"recommendedControls\":[\"Review order history and fit guidance with an agent.\",\"Check delivery dates and transit delays before applying a deadline.\",\"Request a second inspection and document package condition.\",\"O...",
+      "durationMs": 1.23,
+      "assertionsPassed": 12,
+      "assertionsTotal": 12
+    },
+    {
+      "name": "model_restocking_fee_matrix",
+      "title": "Return fee policy comparison",
+      "description": "Rank four return policies by retained contribution from the traffic behind 1,000 baseline orders. Amounts use major currency units. All sensitivity assumptions are relative percentages.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "orderValue",
+          "type": "number | string",
+          "required": true,
+          "description": "Merchandise revenue per order.",
+          "example": 100
+        },
+        {
+          "name": "cogs",
+          "type": "number | string",
+          "required": true,
+          "description": "Recoverable item cost per order.",
+          "example": 40
+        },
+        {
+          "name": "outboundShipping",
+          "type": "number | string",
+          "required": true,
+          "description": "Outbound cost per order.",
+          "example": 5
+        },
+        {
+          "name": "returnRatePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Baseline returns per 100 orders.",
+          "example": 20
+        },
+        {
+          "name": "returnLabelCost",
+          "type": "number | string",
+          "required": true,
+          "description": "Actual reverse label cost, also the label deduction.",
+          "example": 6
+        },
+        {
+          "name": "restockLabor",
+          "type": "number | string",
+          "required": true,
+          "description": "Inspection and labor per return.",
+          "example": 2
+        },
+        {
+          "name": "restockingFeePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Fee percentage applied to returned value.",
+          "example": 10
+        },
+        {
+          "name": "conversionLossPct",
+          "type": "number | string",
+          "required": true,
+          "description": "Relative conversion decline with paid refunds.",
+          "example": 2
+        },
+        {
+          "name": "returnDeterrencePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Relative return rate decline with paid refunds.",
+          "example": 10
+        },
+        {
+          "name": "exchangeAdoptionPct",
+          "type": "number | string",
+          "required": true,
+          "description": "Exchange share under the hybrid policy.",
+          "example": 50
+        },
+        {
+          "name": "exchangeShipping",
+          "type": "number | string",
+          "required": true,
+          "description": "Cost of sending the replacement.",
+          "example": 5
+        }
+      ],
+      "sampleInput": {
+        "orderValue": 100,
+        "cogs": 40,
+        "outboundShipping": 5,
+        "returnRatePct": 20,
+        "returnLabelCost": 6,
+        "restockLabor": 2,
+        "restockingFeePct": 10,
+        "conversionLossPct": 2,
+        "returnDeterrencePct": 10,
+        "exchangeAdoptionPct": 50,
+        "exchangeShipping": 5
+      },
+      "sampleOutput": {
+        "baselineOrders": 1000,
+        "scenarios": [
+          {
+            "policy": "free_returns",
+            "feePerRefundCents": 0,
+            "expectedOrders": 1000,
+            "effectiveReturnRatePct": 20,
+            "netRetainedContributionCents": 4140000
+          },
+          {
+            "policy": "label_fee_deduction",
+            "feePerRefundCents": 600,
+            "expectedOrders": 980,
+            "effectiveReturnRatePct": 18,
+            "netRetainedContributionCents": 4296320
+          },
+          {
+            "policy": "percentage_restocking_fee",
+            "feePerRefundCents": 1000,
+            "expectedOrders": 980,
+            "effectiveReturnRatePct": 18,
+            "netRetainedContributionCents": 4366880
+          },
+          {
+            "policy": "free_for_exchange_paid_for_refund",
+            "feePerRefundCents": 600,
+            "expectedOrders": 990,
+            "effectiveReturnRatePct": 19,
+            "netRetainedContributionCents": 4739625
+          }
+        ],
+        "winner": "free_for_exchange_paid_for_refund",
+        "upliftVsFreeCents": 599625
+      },
+      "sampleTextPreview": "{\"baselineOrders\":1000,\"scenarios\":[{\"policy\":\"free_returns\",\"feePerRefundCents\":0,\"expectedOrders\":1000,\"effectiveReturnRatePct\":20,\"netRetainedContributionCents\":4140000},{\"policy\":\"label_fee_deduction\",\"feePerRefundCents\":600,\"expectedOrders\":980,\"effectiveReturnRatePct\":18,\"netRetainedContributionCents\":4296320},{\"policy\":\"percentage_restocking_fee\",\"feePerRefundCents\":1000,\"expectedOrders\":980,\"effectiveReturnRatePct\":18,\"netRetainedContributionCents\":4366880},{\"policy\":\"free_for_exchang...",
+      "durationMs": 0.49,
+      "assertionsPassed": 11,
+      "assertionsTotal": 11
+    },
+    {
+      "name": "estimate_wismo_deflection_roi",
+      "title": "WISMO and returns portal ROI",
+      "description": "Estimate labor savings, fee recovery time and hours reclaimed on Where Is My Order and return inquiries. Use major currency units and percentages from 0 to 100.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "monthlyOrders",
+          "type": "integer",
+          "required": true,
+          "description": "Gross monthly order count.",
+          "example": 10000
+        },
+        {
+          "name": "wismoTicketRatePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Tracking tickets per 100 orders.",
+          "example": 10
+        },
+        {
+          "name": "returnInquiryRatePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Additional return tickets per 100 orders.",
+          "example": 5
+        },
+        {
+          "name": "agentCostPerTicket",
+          "type": "number | string",
+          "required": true,
+          "description": "Fully loaded labor cost per resolved ticket.",
+          "example": 4
+        },
+        {
+          "name": "deflectionRatePct",
+          "type": "number | string",
+          "required": true,
+          "description": "Percent of tickets handled entirely by self-service.",
+          "example": 60
+        },
+        {
+          "name": "monthlyPortalCost",
+          "type": "number | string",
+          "required": true,
+          "description": "Total monthly SaaS and SMS spend.",
+          "example": 600
+        },
+        {
+          "name": "minutesPerTicket",
+          "type": "integer",
+          "required": false,
+          "description": "Agent handling minutes per ticket.",
+          "example": 6
+        }
+      ],
+      "sampleInput": {
+        "monthlyOrders": 10000,
+        "wismoTicketRatePct": 10,
+        "returnInquiryRatePct": 5,
+        "agentCostPerTicket": 4,
+        "deflectionRatePct": 60,
+        "monthlyPortalCost": 600,
+        "minutesPerTicket": 6
+      },
+      "sampleOutput": {
+        "deflectedTicketsPerMonth": 900,
+        "monthlyLaborSavingsCents": 360000,
+        "annualLaborSavingsCents": 4320000,
+        "monthlyNetSavingsCents": 300000,
+        "annualNetSavingsCents": 3600000,
+        "netRoiPct": 500,
+        "paybackDays": 5,
+        "hoursReclaimedPerMonth": 90
+      },
+      "sampleTextPreview": "{\"deflectedTicketsPerMonth\":900,\"monthlyLaborSavingsCents\":360000,\"annualLaborSavingsCents\":4320000,\"monthlyNetSavingsCents\":300000,\"annualNetSavingsCents\":3600000,\"netRoiPct\":500,\"paybackDays\":5,\"hoursReclaimedPerMonth\":90}",
+      "durationMs": 0.28,
+      "assertionsPassed": 11,
+      "assertionsTotal": 11
+    }
+  ],
+  "assertionsPassed": 68,
+  "assertionsTotal": 68,
+  "summaryMetrics": [
+    {
+      "label": "Verified tools",
+      "value": 6,
+      "tone": "positive"
+    },
+    {
+      "label": "Real stdio calls",
+      "value": "12/12 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Assertions",
+      "value": "68/68 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Mode",
+      "value": "Offline stdio · Read-only",
+      "tone": "neutral"
+    }
+  ]
+}

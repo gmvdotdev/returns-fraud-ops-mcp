@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.gmv/returns-fraud-ops-mcp",
+  "title": "GMV Returns & Fraud Operations MCP (Offline)",
+  "description": "Offline return margins, exchange LTV, policy JSON-LD, anomaly scoring, fees & WISMO ROI.",
+  "version": "1.0.0",
+  "websiteUrl": "https://gmv.dev/tools/gmv-returns-fraud-ops-mcp",
+  "repository": {
+    "url": "https://github.com/gmvdotdev/returns-fraud-ops-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://gmv.dev/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/gmvdotdev/returns-fraud-ops-mcp:1.0.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
